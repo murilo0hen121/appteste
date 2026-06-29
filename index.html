@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabriel Personal Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --black:#0a0a0a;
+  --dark:#111111;
+  --card:#1a1a1a;
+  --card2:#222222;
+  --border:#2a2a2a;
+  --gold:#d4a843;
+  --gold2:#f0c060;
+  --white:#f5f5f0;
+  --muted:#888;
+  --red:#e03e3e;
+}
+body{background:var(--black);color:var(--white);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ===== TOASTS ===== */
+#toast{position:fixed;top:20px;right:20px;background:var(--gold);color:#000;padding:12px 20px;border-radius:8px;font-weight:600;font-size:14px;z-index:9999;opacity:0;transform:translateY(-10px);transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateY(0)}
+
+/* ===== NAVBAR ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);letter-spacing:2px}
+.logo span{color:var(--white)}
+nav a.login-link{color:var(--muted);font-size:12px;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:.2s}
+nav a.login-link:hover{color:var(--gold)}
+
+/* ===== PAGES ===== */
+.page{display:none;padding-top:60px;min-height:100vh}
+.page.active{display:block}
+
+/* ===== HOME ===== */
+#home-hero{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:80px 20px 60px;
+  overflow:hidden;
+}
+#home-hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(212,168,67,.15) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3);
+  color:var(--gold);font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  padding:6px 16px;border-radius:100px;margin-bottom:28px;
+}
+.hero-badge::before{content:'⚡'}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(52px,12vw,100px);
+  line-height:.9;
+  color:var(--white);
+  margin-bottom:8px;
+  letter-spacing:2px;
+}
+.hero-title .gold{color:var(--gold)}
+.hero-subtitle{
+  font-size:clamp(14px,3vw,18px);
+  color:var(--muted);
+  max-width:560px;
+  line-height:1.7;
+  margin-bottom:40px;
+}
+.hero-divider{width:60px;height:3px;background:var(--gold);margin:0 auto 40px;border-radius:2px}
+
+/* About strip */
+.about-strip{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:24px 28px;max-width:600px;text-align:left;margin-bottom:48px;
+}
+.about-strip h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+.about-strip p{font-size:14px;color:#aaa;line-height:1.7}
+
+/* Cards grid */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;
+  width:100%;
+  max-width:640px;
+}
+.nav-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px 16px;
+  cursor:pointer;
+  transition:.25s;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.nav-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--gold);transform:scaleX(0);transition:.3s;transform-origin:left;
+}
+.nav-card:hover{border-color:rgba(212,168,67,.4);transform:translateY(-3px)}
+.nav-card:hover::after{transform:scaleX(1)}
+.nav-card .icon{font-size:28px;margin-bottom:10px;display:block}
+.nav-card .label{font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--white)}
+
+/* ===== INNER PAGES ===== */
+.inner-page{max-width:700px;margin:0 auto;padding:40px 20px 80px}
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--muted);font-size:13px;font-weight:500;
+  cursor:pointer;border:none;background:none;margin-bottom:32px;
+  transition:.2s;letter-spacing:.5px;text-transform:uppercase;
+}
+.back-btn:hover{color:var(--gold)}
+.back-btn::before{content:'←';font-size:16px}
+
+.page-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(36px,8vw,60px);
+  color:var(--white);letter-spacing:2px;margin-bottom:6px;
+}
+.page-title .gold{color:var(--gold)}
+.page-divider{width:48px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:28px}
+
+/* ===== FEEDBACK GALLERY ===== */
+.feedback-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:8px}
+.feedback-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;
+  position:relative;
+}
+.feedback-card .stars{color:var(--gold);font-size:15px;margin-bottom:10px}
+.feedback-card .text{font-size:14px;color:#ccc;line-height:1.7;margin-bottom:14px;font-style:italic}
+.feedback-card .name{font-weight:700;font-size:13px;color:var(--gold);letter-spacing:.5px}
+.feedback-card .period{font-size:11px;color:var(--muted)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);font-size:15px}
+.empty-state .icon{font-size:40px;margin-bottom:12px;display:block;opacity:.4}
+
+/* ===== CONSULTORIA ===== */
+.service-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;
+}
+.service-card h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--gold);margin-bottom:14px}
+.service-card p{font-size:15px;color:#bbb;line-height:1.8;margin-bottom:24px}
+.whatsapp-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:#000;
+  font-size:14px;font-weight:700;letter-spacing:.5px;
+  padding:14px 24px;border-radius:10px;text-decoration:none;
+  transition:.2s;border:none;cursor:pointer;
+}
+.whatsapp-btn:hover{background:var(--gold2);transform:translateY(-2px)}
+.whatsapp-btn::before{content:'💬';font-size:18px}
+
+/* ===== RESULTADOS ===== */
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.result-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+}
+.result-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.result-pair img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.result-info{padding:14px 16px}
+.result-info .name{font-weight:700;font-size:14px;color:var(--white)}
+.result-info .desc{font-size:12px;color:var(--muted);margin-top:4px}
+.before-label,.after-label{
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:4px 8px;
+  position:absolute;bottom:6px;
+}
+.before-label{background:rgba(224,62,62,.85);color:#fff;left:6px;border-radius:4px}
+.after-label{background:rgba(212,168,67,.9);color:#000;right:6px;border-radius:4px}
+.result-img-wrap{position:relative}
+
+/* ===== CONTATO ===== */
+.contact-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center;
+}
+.contact-card .big-icon{font-size:48px;margin-bottom:16px;display:block}
+.contact-card h3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--white);margin-bottom:8px}
+.contact-card p{color:var(--muted);font-size:14px;margin-bottom:24px}
+.contact-card .phone{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold);letter-spacing:2px;margin-bottom:24px;display:block}
+
+/* ===== ADMIN LOGIN PAGE ===== */
+#admin-login{
+  display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;
+  background:var(--black);
+}
+#admin-login.active{display:flex}
+.login-box{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:40px 32px;width:100%;max-width:380px;
+}
+.login-box h2{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--white);margin-bottom:6px}
+.login-box p{color:var(--muted);font-size:13px;margin-bottom:28px}
+.field-group{margin-bottom:18px}
+.field-group label{display:block;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field-group input{
+  width:100%;background:#111;border:1px solid var(--border);color:var(--white);
+  padding:12px 14px;border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;
+  transition:.2s;
+}
+.field-group input:focus{border-color:rgba(212,168,67,.5);box-shadow:0 0 0 3px rgba(212,168,67,.08)}
+.login-err{color:var(--red);font-size:13px;margin-top:-10px;margin-bottom:14px;display:none}
+.btn-primary{
+  width:100%;background:var(--gold);color:#000;font-weight:700;font-size:15px;
+  padding:14px;border-radius:10px;border:none;cursor:pointer;transition:.2s;letter-spacing:.5px;
+}
+.btn-primary:hover{background:var(--gold2)}
+
+/* ===== ADMIN DASHBOARD ===== */
+#admin{display:none;min-height:100vh;background:var(--black)}
+#admin.active{display:block}
+.admin-nav{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  position:sticky;top:0;z-index:50;
+}
+.admin-nav .title{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:2px}
+.admin-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  padding:8px 16px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-size:13px;font-weight:600;
+  cursor:pointer;transition:.2s;letter-spacing:.3px;
+}
+.tab-btn.active,
+.tab-btn:hover{background:rgba(212,168,67,.12);border-color:rgba(212,168,67,.4);color:var(--gold)}
+.logout-btn{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;transition:.2s;letter-spacing:.5px;text-transform:uppercase}
+.logout-btn:hover{color:var(--red)}
+
+.admin-content{padding:28px 20px;max-width:860px;margin:0 auto}
+.admin-panel{display:none}
+.admin-panel.active{display:block}
+.admin-section-title{
+  font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;
+  color:var(--white);margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:12px;
+}
+
+/* Admin cards list */
+.admin-list{display:grid;gap:12px;margin-bottom:24px}
+.admin-item{
+  background:var(--card2);border:1px solid var(--border);border-radius:12px;
+  padding:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+.admin-item-info{flex:1}
+.admin-item-info strong{display:block;color:var(--white);font-size:14px;margin-bottom:4px}
+.admin-item-info small{color:var(--muted);font-size:12px}
+.admin-item-info em{color:#bbb;font-size:13px;font-style:italic;margin-top:6px;display:block}
+.del-btn{
+  background:none;border:1px solid rgba(224,62,62,.3);color:var(--red);
+  padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.del-btn:hover{background:rgba(224,62,62,.1)}
+
+/* Form admin */
+.admin-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+.admin-form h4{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--gold);margin-bottom:18px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field-group.full{grid-column:1/-1}
+.field-group textarea{
+  width:100%;background:#111;border:1px solid var(--border);color:var(--white);
+  padding:12px 14px;border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;
+  resize:vertical;min-height:90px;transition:.2s;
+}
+.field-group textarea:focus{border-color:rgba(212,168,67,.5);box-shadow:0 0 0 3px rgba(212,168,67,.08)}
+.field-group select{
+  width:100%;background:#111;border:1px solid var(--border);color:var(--white);
+  padding:12px 14px;border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;
+}
+.submit-btn{
+  background:var(--gold);color:#000;font-weight:700;font-size:14px;
+  padding:12px 24px;border-radius:9px;border:none;cursor:pointer;transition:.2s;letter-spacing:.5px;margin-top:8px;
+}
+.submit-btn:hover{background:var(--gold2)}
+
+/* Password change */
+.pass-section{margin-top:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+.pass-section h4{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--gold);margin-bottom:18px}
+
+/* Result images in admin */
+.result-admin-pair{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.upload-zone{
+  width:120px;height:150px;background:#111;border:2px dashed var(--border);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;overflow:hidden;position:relative;transition:.2s;flex-shrink:0;
+}
+.upload-zone:hover{border-color:var(--gold)}
+.upload-zone img{width:100%;height:100%;object-fit:cover}
+.upload-zone .hint{font-size:11px;color:var(--muted);text-align:center;padding:8px}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* Stars input */
+.stars-input{display:flex;gap:4px}
+.star-btn{background:none;border:none;font-size:22px;cursor:pointer;color:#444;transition:.15s}
+.star-btn.on{color:var(--gold)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:520px){
+  .cards-grid{grid-template-columns:1fr 1fr}
+  .nav-card{padding:18px 12px}
+  .form-row{grid-template-columns:1fr}
+  .admin-tabs{gap:4px}
+  .tab-btn{padding:6px 12px;font-size:12px}
+  .result-pair{grid-template-columns:1fr 1fr}
+}
+@media(max-width:360px){
+  .cards-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ============================
+     MAIN SITE
+============================= -->
+<div id="main-site">
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">GABRIEL<span>PT</span></div>
+    <a href="#" class="login-link" id="login-link">login</a>
+  </nav>
+
+  <!-- HOME PAGE -->
+  <div id="page-home" class="page active">
+    <div id="home-hero">
+      <div class="hero-badge">Personal Trainer · 8 anos de experiência</div>
+      <h1 class="hero-title">SEJA MUITO<br><span class="gold">BEM-VINDO!</span></h1>
+      <p class="hero-subtitle">Aqui você encontra tudo que precisa para transformar seu corpo e alcançar seus objetivos com segurança e resultado.</p>
+      <div class="hero-divider"></div>
+
+      <div class="about-strip">
+        <h3>Quem sou eu?</h3>
+        <p>Olá, meu nome é Gabriel, sou personal trainer há 8 anos, profissional de educação física especializado em planejar e acompanhar treinos personalizados, ajudando cada aluno a alcançar seus objetivos com segurança, técnica e motivação, respeitando suas necessidades e nível de condicionamento físico.</p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="nav-card" onclick="openPage('feedbacks')">
+          <span class="icon">⭐</span>
+          <div class="label">Feedbacks</div>
+        </div>
+        <div class="nav-card" onclick="openPage('online')">
+          <span class="icon">💻</span>
+          <div class="label">Consultoria Online</div>
+        </div>
+        <div class="nav-card" onclick="openPage('presencial')">
+          <span class="icon">🏋️</span>
+          <div class="label">Consultoria Presencial</div>
+        </div>
+        <div class="nav-card" onclick="openPage('resultados')">
+          <span class="icon">📈</span>
+          <div class="label">Resultados</div>
+        </div>
+        <div class="nav-card" onclick="openPage('contato')" style="grid-column:span 2">
+          <span class="icon">📲</span>
+          <div class="label">Contato</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEEDBACKS PAGE -->
+  <div id="page-feedbacks" class="page">
+    <div class="inner-page">
+      <button class="back-btn" onclick="openPage('home')">Voltar</button>
+      <h1 class="page-title">O que dizem <span class="gold">meus alunos</span></h1>
+      <div class="page-divider"></div>
+      <div id="feedbacks-container"></div>
+    </div>
+  </div>
+
+  <!-- ONLINE PAGE -->
+  <div id="page-online" class="page">
+    <div class="inner-page">
+      <button class="back-btn" onclick="openPage('home')">Voltar</button>
+      <h1 class="page-title">Consultoria <span class="gold">Online</span></h1>
+      <div class="page-divider"></div>
+      <div class="service-card">
+        <h3>Como funciona?</h3>
+        <p>Um acompanhamento personalizado, com treinos planejados de acordo com seus objetivos, nível de condicionamento e rotina. Você recebe orientações, ajustes no programa de treino e suporte contínuo, podendo treinar de onde estiver com mais praticidade e flexibilidade.</p>
+        <a class="whatsapp-btn" href="https://wa.me/5518997993412?text=Ol%C3%A1%2C%20vim%20pelo%20instagram%20e%20tenho%20interesse%20na%20consultoria%20online" target="_blank">Tenho interesse</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESENCIAL PAGE -->
+  <div id="page-presencial" class="page">
+    <div class="inner-page">
+      <button class="back-btn" onclick="openPage('home')">Voltar</button>
+      <h1 class="page-title">Consultoria <span class="gold">Presencial</span></h1>
+      <div class="page-divider"></div>
+      <div class="service-card">
+        <h3>Como funciona?</h3>
+        <p>Acompanhamento individual durante os treinos, com orientação em tempo real, correção da execução dos exercícios, ajustes imediatos e um planejamento personalizado para garantir mais segurança, eficiência e melhores resultados.</p>
+        <a class="whatsapp-btn" href="https://wa.me/5518997993412?text=Ol%C3%A1%2C%20vim%20pelo%20instagram%20e%20tenho%20interesse%20na%20consultoria%20presencial" target="_blank">Tenho interesse</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS PAGE -->
+  <div id="page-resultados" class="page">
+    <div class="inner-page">
+      <button class="back-btn" onclick="openPage('home')">Voltar</button>
+      <h1 class="page-title">Resultados <span class="gold">Reais</span></h1>
+      <div class="page-divider"></div>
+      <div id="results-container"></div>
+    </div>
+  </div>
+
+  <!-- CONTATO PAGE -->
+  <div id="page-contato" class="page">
+    <div class="inner-page">
+      <button class="back-btn" onclick="openPage('home')">Voltar</button>
+      <h1 class="page-title">Entre em <span class="gold">Contato</span></h1>
+      <div class="page-divider"></div>
+      <div class="contact-card">
+        <span class="big-icon">💬</span>
+        <h3>Fale comigo pelo WhatsApp</h3>
+        <p>Tire suas dúvidas, saiba mais sobre os planos ou agende uma avaliação. Estou à disposição!</p>
+        <span class="phone">+55 (18) 99799-3412</span>
+        <a class="whatsapp-btn" href="https://wa.me/5518997993412" target="_blank" style="display:inline-flex">Abrir WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-site -->
+
+<!-- ============================
+     ADMIN LOGIN
+============================= -->
+<div id="admin-login">
+  <div class="login-box">
+    <h2>🔒 Área Admin</h2>
+    <p>Acesso restrito ao personal trainer</p>
+    <div class="field-group">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="Digite a senha" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-err" id="login-err">Senha incorreta.</div>
+    <button class="btn-primary" onclick="doLogin()">Entrar</button>
+    <div style="margin-top:16px;text-align:center">
+      <a href="#" onclick="showMain();return false" style="color:var(--muted);font-size:12px;text-decoration:none">← Voltar ao site</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     ADMIN DASHBOARD
+============================= -->
+<div id="admin">
+  <div class="admin-nav">
+    <div class="title">⚙ Painel Admin</div>
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchTab('feedbacks-admin')">Feedbacks</button>
+      <button class="tab-btn" onclick="switchTab('results-admin')">Resultados</button>
+      <button class="tab-btn" onclick="switchTab('config-admin')">Configurações</button>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">sair</button>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- FEEDBACKS ADMIN -->
+    <div id="feedbacks-admin" class="admin-panel active">
+      <div class="admin-section-title">Gerenciar Feedbacks</div>
+      <div class="admin-list" id="admin-feedbacks-list"></div>
+      <div class="admin-form">
+        <h4>Adicionar Feedback</h4>
+        <div class="form-row">
+          <div class="field-group">
+            <label>Nome do aluno</label>
+            <input type="text" id="fb-name" placeholder="Ex: Maria Silva">
+          </div>
+          <div class="field-group">
+            <label>Período de treino</label>
+            <input type="text" id="fb-period" placeholder="Ex: 3 meses">
+          </div>
+          <div class="field-group full">
+            <label>Depoimento</label>
+            <textarea id="fb-text" placeholder="Escreva o feedback do aluno aqui..."></textarea>
+          </div>
+          <div class="field-group">
+            <label>Avaliação (estrelas)</label>
+            <div class="stars-input" id="stars-input">
+              <button class="star-btn" data-v="1" onclick="setStar(1)">★</button>
+              <button class="star-btn" data-v="2" onclick="setStar(2)">★</button>
+              <button class="star-btn" data-v="3" onclick="setStar(3)">★</button>
+              <button class="star-btn" data-v="4" onclick="setStar(4)">★</button>
+              <button class="star-btn" data-v="5" onclick="setStar(5)">★</button>
+            </div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="addFeedback()">Adicionar Feedback</button>
+      </div>
+    </div>
+
+    <!-- RESULTS ADMIN -->
+    <div id="results-admin" class="admin-panel">
+      <div class="admin-section-title">Gerenciar Resultados</div>
+      <div class="admin-list" id="admin-results-list"></div>
+      <div class="admin-form">
+        <h4>Adicionar Resultado</h4>
+        <div class="form-row">
+          <div class="field-group">
+            <label>Nome do aluno</label>
+            <input type="text" id="res-name" placeholder="Ex: João Pedro">
+          </div>
+          <div class="field-group">
+            <label>Descrição (opcional)</label>
+            <input type="text" id="res-desc" placeholder="Ex: Perdeu 12kg em 4 meses">
+          </div>
+        </div>
+        <div class="result-admin-pair">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Foto ANTES</div>
+            <div class="upload-zone" id="before-zone" onclick="document.getElementById('before-file').click()">
+              <div class="hint">📷<br>Clique para<br>enviar foto</div>
+              <input type="file" id="before-file" accept="image/*" style="display:none" onchange="previewImg(this,'before-zone','before-preview')">
+            </div>
+            <img id="before-preview" style="display:none;width:120px;border-radius:8px;margin-top:6px">
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Foto DEPOIS</div>
+            <div class="upload-zone" id="after-zone" onclick="document.getElementById('after-file').click()">
+              <div class="hint">📷<br>Clique para<br>enviar foto</div>
+              <input type="file" id="after-file" accept="image/*" style="display:none" onchange="previewImg(this,'after-zone','after-preview')">
+            </div>
+            <img id="after-preview" style="display:none;width:120px;border-radius:8px;margin-top:6px">
+          </div>
+        </div>
+        <button class="submit-btn" onclick="addResult()">Adicionar Resultado</button>
+      </div>
+    </div>
+
+    <!-- CONFIG ADMIN -->
+    <div id="config-admin" class="admin-panel">
+      <div class="admin-section-title">Configurações</div>
+      <div class="pass-section">
+        <h4>Trocar Senha</h4>
+        <div class="field-group">
+          <label>Senha atual</label>
+          <input type="password" id="cur-pass" placeholder="Senha atual">
+        </div>
+        <div class="field-group">
+          <label>Nova senha</label>
+          <input type="password" id="new-pass" placeholder="Nova senha (mínimo 4 caracteres)">
+        </div>
+        <div class="field-group">
+          <label>Confirmar nova senha</label>
+          <input type="password" id="conf-pass" placeholder="Repita a nova senha">
+        </div>
+        <button class="submit-btn" onclick="changePass()">Salvar nova senha</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ================== STATE ==================
+let currentPage = 'home';
+let currentStar = 5;
+let beforeB64 = null;
+let afterB64 = null;
+
+const DEFAULT_PASS = 'loginadm1';
+
+function getPass(){return localStorage.getItem('gpt_pass')||DEFAULT_PASS}
+function isLogged(){return sessionStorage.getItem('gpt_logged')==='1'}
+
+// ================== NAV ==================
+function openPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+name);
+  if(el){el.classList.add('active');currentPage=name;}
+  window.scrollTo(0,0);
+  if(name==='feedbacks')renderFeedbacks();
+  if(name==='resultados')renderResults();
+}
+
+document.getElementById('login-link').addEventListener('click',function(e){
+  e.preventDefault();
+  if(isLogged()){showAdmin();}
+  else{showLoginPage();}
+});
+
+function showLoginPage(){
+  document.getElementById('main-site').style.display='none';
+  document.getElementById('admin-login').classList.add('active');
+  document.getElementById('admin').classList.remove('active');
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-err').style.display='none';
+}
+function showMain(){
+  document.getElementById('main-site').style.display='block';
+  document.getElementById('admin-login').classList.remove('active');
+  document.getElementById('admin').classList.remove('active');
+}
+function showAdmin(){
+  document.getElementById('main-site').style.display='none';
+  document.getElementById('admin-login').classList.remove('active');
+  document.getElementById('admin').classList.add('active');
+  renderAdminFeedbacks();
+  renderAdminResults();
+}
+
+// ================== AUTH ==================
+function doLogin(){
+  const v=document.getElementById('login-pass').value;
+  if(v===getPass()){
+    sessionStorage.setItem('gpt_logged','1');
+    showAdmin();
+  } else {
+    document.getElementById('login-err').style.display='block';
+  }
+}
+function doLogout(){
+  sessionStorage.removeItem('gpt_logged');
+  showMain();
+}
+
+// ================== TOAST ==================
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ================== FEEDBACKS ==================
+function getFeedbacks(){
+  try{return JSON.parse(localStorage.getItem('gpt_feedbacks')||'[]');}catch{return[];}
+}
+function saveFeedbacks(arr){localStorage.setItem('gpt_feedbacks',JSON.stringify(arr));}
+
+function renderFeedbacks(){
+  const arr=getFeedbacks();
+  const el=document.getElementById('feedbacks-container');
+  if(!arr.length){
+    el.innerHTML='<div class="empty-state"><span class="icon">⭐</span>Ainda não há feedbacks cadastrados.</div>';
+    return;
+  }
+  const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  el.innerHTML='<div class="feedback-grid">'+arr.map((f,i)=>`
+    <div class="feedback-card">
+      <div class="stars">${stars(f.stars)}</div>
+      <p class="text">"${f.text}"</p>
+      <div class="name">${f.name}</div>
+      <div class="period">${f.period}</div>
+    </div>`).join('')+'</div>';
+}
+
+function renderAdminFeedbacks(){
+  const arr=getFeedbacks();
+  const el=document.getElementById('admin-feedbacks-list');
+  if(!arr.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">Nenhum feedback cadastrado.</div>';return;}
+  const stars=n=>'★'.repeat(n);
+  el.innerHTML=arr.map((f,i)=>`
+    <div class="admin-item">
+      <div class="admin-item-info">
+        <strong>${f.name} <span style="color:var(--gold);font-size:12px">${stars(f.stars)}</span></strong>
+        <small>${f.period}</small>
+        <em>${f.text}</em>
+      </div>
+      <button class="del-btn" onclick="deleteFeedback(${i})">Excluir</button>
+    </div>`).join('');
+}
+
+function setStar(n){
+  currentStar=n;
+  document.querySelectorAll('.star-btn').forEach((b,i)=>{
+    b.classList.toggle('on',i<n);
+  });
+}
+setStar(5);
+
+function addFeedback(){
+  const name=document.getElementById('fb-name').value.trim();
+  const text=document.getElementById('fb-text').value.trim();
+  const period=document.getElementById('fb-period').value.trim();
+  if(!name||!text){toast('Preencha nome e depoimento!');return;}
+  const arr=getFeedbacks();
+  arr.unshift({name,text,period:period||'',stars:currentStar});
+  saveFeedbacks(arr);
+  document.getElementById('fb-name').value='';
+  document.getElementById('fb-text').value='';
+  document.getElementById('fb-period').value='';
+  setStar(5);
+  renderAdminFeedbacks();
+  toast('Feedback adicionado com sucesso!');
+}
+
+function deleteFeedback(i){
+  if(!confirm('Excluir este feedback?'))return;
+  const arr=getFeedbacks();arr.splice(i,1);saveFeedbacks(arr);
+  renderAdminFeedbacks();toast('Feedback removido.');
+}
+
+// ================== RESULTS ==================
+function getResults(){
+  try{return JSON.parse(localStorage.getItem('gpt_results')||'[]');}catch{return[];}
+}
+function saveResults(arr){localStorage.setItem('gpt_results',JSON.stringify(arr));}
+
+function renderResults(){
+  const arr=getResults();
+  const el=document.getElementById('results-container');
+  if(!arr.length){
+    el.innerHTML='<div class="empty-state"><span class="icon">📈</span>Ainda não há resultados cadastrados.</div>';
+    return;
+  }
+  el.innerHTML='<div class="results-grid">'+arr.map((r,i)=>`
+    <div class="result-card">
+      <div class="result-pair">
+        <div class="result-img-wrap">
+          <img src="${r.before}" alt="Antes" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'260\'><rect fill=\'%23222\'/><text x=\'50%\' y=\'50%\' fill=\'%23555\' text-anchor=\'middle\' dy=\'.3em\' font-size=\'14\'>Antes</text></svg>'">
+          <span class="before-label">ANTES</span>
+        </div>
+        <div class="result-img-wrap">
+          <img src="${r.after}" alt="Depois" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'260\'><rect fill=\'%23222\'/><text x=\'50%\' y=\'50%\' fill=\'%23555\' text-anchor=\'middle\' dy=\'.3em\' font-size=\'14\'>Depois</text></svg>'">
+          <span class="after-label">DEPOIS</span>
+        </div>
+      </div>
+      <div class="result-info">
+        <div class="name">${r.name}</div>
+        ${r.desc?`<div class="desc">${r.desc}</div>`:''}
+      </div>
+    </div>`).join('')+'</div>';
+}
+
+function renderAdminResults(){
+  const arr=getResults();
+  const el=document.getElementById('admin-results-list');
+  if(!arr.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">Nenhum resultado cadastrado.</div>';return;}
+  el.innerHTML=arr.map((r,i)=>`
+    <div class="admin-item">
+      <div class="admin-item-info">
+        <strong>${r.name}</strong>
+        <small>${r.desc||'Sem descrição'}</small>
+        <small style="color:var(--gold)">Fotos: ${r.before?'✓ antes':''} ${r.after?'✓ depois':''}</small>
+      </div>
+      <button class="del-btn" onclick="deleteResult(${i})">Excluir</button>
+    </div>`).join('');
+}
+
+function previewImg(input,zoneId,previewId){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const b64=e.target.result;
+    if(zoneId==='before-zone')beforeB64=b64;
+    else afterB64=b64;
+    const prev=document.getElementById(previewId);
+    prev.src=b64;prev.style.display='block';
+    const zone=document.getElementById(zoneId);
+    zone.querySelector('.hint').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function addResult(){
+  const name=document.getElementById('res-name').value.trim();
+  const desc=document.getElementById('res-desc').value.trim();
+  if(!name){toast('Informe o nome do aluno!');return;}
+  if(!beforeB64&&!afterB64){toast('Adicione ao menos uma foto!');return;}
+  const arr=getResults();
+  arr.unshift({name,desc,before:beforeB64||'',after:afterB64||''});
+  saveResults(arr);
+  document.getElementById('res-name').value='';
+  document.getElementById('res-desc').value='';
+  beforeB64=null;afterB64=null;
+  document.getElementById('before-preview').style.display='none';
+  document.getElementById('after-preview').style.display='none';
+  document.querySelector('#before-zone .hint').style.display='block';
+  document.querySelector('#after-zone .hint').style.display='block';
+  document.getElementById('before-file').value='';
+  document.getElementById('after-file').value='';
+  renderAdminResults();
+  toast('Resultado adicionado com sucesso!');
+}
+
+function deleteResult(i){
+  if(!confirm('Excluir este resultado?'))return;
+  const arr=getResults();arr.splice(i,1);saveResults(arr);
+  renderAdminResults();toast('Resultado removido.');
+}
+
+// ================== PASSWORD ==================
+function changePass(){
+  const cur=document.getElementById('cur-pass').value;
+  const novo=document.getElementById('new-pass').value;
+  const conf=document.getElementById('conf-pass').value;
+  if(cur!==getPass()){toast('Senha atual incorreta!');return;}
+  if(novo.length<4){toast('A nova senha deve ter ao menos 4 caracteres!');return;}
+  if(novo!==conf){toast('As senhas não coincidem!');return;}
+  localStorage.setItem('gpt_pass',novo);
+  document.getElementById('cur-pass').value='';
+  document.getElementById('new-pass').value='';
+  document.getElementById('conf-pass').value='';
+  toast('Senha alterada com sucesso!');
+}
+
+// ================== TABS ==================
+function switchTab(name){
+  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ================== INIT ==================
+renderFeedbacks();
+renderResults();
+</script>
+</body>
+</html>
